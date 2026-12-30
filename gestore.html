@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Gestore — Via dei 16 Presepi</title>
+  <style>
+    :root {
+      --burgundy: #7f1d1d;
+      --burgundy-dark: #5c1313;
+      --gold: #c59b27;
+      --gold-soft: #fef3c7;
+      --cream: #fdfbf7;
+      --bg: #f4efe6;
+      --pine: #14532d;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --border: #e5dec9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy));
+      color: #fff;
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #fde68a; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .kpi {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .kpi .lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 28px; font-weight: 900; color: var(--burgundy); margin-top: 6px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi.money .val { color: var(--pine); }
+
+    .panel {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: var(--burgundy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .toolbar input, .toolbar button, .toolbar select {
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      background: #fff;
+      color: var(--ink);
+    }
+    .toolbar input { flex: 1; min-width: 220px; }
+    .btn-primary {
+      background: var(--burgundy) !important;
+      color: #fff !important;
+      border-color: var(--burgundy) !important;
+      cursor: pointer;
+    }
+    .btn-pine {
+      background: var(--pine) !important;
+      color: #fff !important;
+      border-color: var(--pine) !important;
+      cursor: pointer;
+    }
+    .btn-warn {
+      background: var(--gold-soft) !important;
+      color: var(--burgundy-dark) !important;
+      border-color: var(--gold) !important;
+      cursor: pointer;
+    }
+
+    /* Classifica affluenza */
+    .bar-list { display: grid; gap: 10px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 240px 1fr 76px;
+      gap: 12px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    @media (max-width: 680px) {
+      .bar-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    .bar-name { font-size: 13px; font-weight: 800; }
+    .bar-zona { font-size: 11px; color: var(--muted); }
+    .bar-track {
+      background: #ece7dc;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--burgundy), var(--gold));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bar-count { text-align: right; font-weight: 900; font-size: 14px; color: var(--burgundy); }
+
+    /* Tabella card */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee8da;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f5efe3;
+      color: var(--burgundy-dark);
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .pill-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .pill-no {
+      background: #f3f4f6;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--cream);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 10px; color: var(--burgundy); }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Dashboard Gestore — Via dei 16 Presepi</h1>
+      <p>Monitoraggio card staccate, affluenza per presepe e incasso stimato (8 € / card)</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <div class="kpi">
+        <div class="lbl">Card staccate / attive</div>
+        <div id="kpiCards" class="val">0</div>
+        <div id="kpiCardsSub" class="sub">con almeno 1 visita o attivate</div>
+      </div>
+      <div class="kpi money">
+        <div class="lbl">Incasso stimato</div>
+        <div id="kpiRevenue" class="val">0,00 €</div>
+        <div class="sub">8,00 € per card staccata</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Visite totali registrate</div>
+        <div id="kpiVisits" class="val">0</div>
+        <div class="sub">su 16 presepi</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Presepe più visitato</div>
+        <div id="kpiTop" class="val" style="font-size:18px;">—</div>
+        <div id="kpiTopSub" class="sub">nessun dato</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Affluenza per presepe (dal più visitato)</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;">Prezzo card: 8,00 €</span>
+      </h2>
+      <div id="affluenzaList" class="bar-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Card staccate e presepi visitati</span>
+      </h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Cerca card (es. PRE26-00001)…" />
+        <select id="filterSelect">
+          <option value="all">Tutte le card</option>
+          <option value="active">Solo card staccate / attive</option>
+          <option value="visited">Solo con almeno 1 visita</option>
+        </select>
+        <button id="addCardBtn" class="btn-primary" type="button">+ Segna card staccata</button>
+        <button id="exportCsvBtn" class="btn-pine" type="button">Esporta CSV</button>
+        <button id="importJsonBtn" class="btn-warn" type="button">Importa dati JSON</button>
+        <input id="jsonFileInput" type="file" accept="application/json" style="display:none;" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>Stato</th>
+              <th>Presepi visitati</th>
+              <th>Incasso</th>
+              <th>Dettaglio</th>
+            </tr>
+          </thead>
+          <tbody id="cardsTbody"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        Nota: i dati vengono letti da <code>localStorage</code> (<code>presepi16_visits_v2</code>) insieme alle card marcate come staccate dal gestore. Se i volontari usano dispositivi diversi, puoi esportare/importare il file JSON o collegare un foglio/database condiviso.
+      </p>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Dettaglio card</h3>
+      <div id="modalBody"></div>
+      <div style="margin-top:16px;text-align:right;">
+        <button id="closeModalBtn" class="mini-btn" type="button">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRICE_PER_CARD = 8;
+    const PRESEPI = [{"id": 1, "name": "Presepe della Natività", "zona": "Centro Storico"}, {"id": 2, "name": "Presepe del Chiostro", "zona": "Chiostro"}, {"id": 3, "name": "Presepe dei Pescatori", "zona": "Quartiere Sud"}, {"id": 4, "name": "Presepe in Grotta", "zona": "Rupe"}, {"id": 5, "name": "Presepe Meccanico", "zona": "Centro"}, {"id": 6, "name": "Presepe del Borgo", "zona": "Borgo"}, {"id": 7, "name": "Presepe sulla Scala", "zona": "Scala Santa"}, {"id": 8, "name": "Presepe della Torre", "zona": "Campanile"}, {"id": 9, "name": "Presepe degli Artigiani", "zona": "Ceramiche"}, {"id": 10, "name": "Presepe del Mulino", "zona": "Valle"}, {"id": 11, "name": "Presepe del Santuario", "zona": "Santuario"}, {"id": 12, "name": "Presepe Vivente", "zona": "Piazza"}, {"id": 13, "name": "Presepe di Ceramica", "zona": "Botteghe"}, {"id": 14, "name": "Presepe della Fontana", "zona": "Villa"}, {"id": 15, "name": "Presepe del Carmine", "zona": "Carmine"}, {"id": 16, "name": "Presepe della Stella", "zona": "Belvedere"}];
+    const BATCH_50 = [{"card_id": "PRE26-00001", "lotto": "L01"}, {"card_id": "PRE26-00002", "lotto": "L01"}, {"card_id": "PRE26-00003", "lotto": "L01"}, {"card_id": "PRE26-00004", "lotto": "L01"}, {"card_id": "PRE26-00005", "lotto": "L01"}, {"card_id": "PRE26-00006", "lotto": "L01"}, {"card_id": "PRE26-00007", "lotto": "L01"}, {"card_id": "PRE26-00008", "lotto": "L01"}, {"card_id": "PRE26-00009", "lotto": "L01"}, {"card_id": "PRE26-00010", "lotto": "L01"}, {"card_id": "PRE26-00011", "lotto": "L01"}, {"card_id": "PRE26-00012", "lotto": "L01"}, {"card_id": "PRE26-00013", "lotto": "L01"}, {"card_id": "PRE26-00014", "lotto": "L01"}, {"card_id": "PRE26-00015", "lotto": "L01"}, {"card_id": "PRE26-00016", "lotto": "L01"}, {"card_id": "PRE26-00017", "lotto": "L01"}, {"card_id": "PRE26-00018", "lotto": "L01"}, {"card_id": "PRE26-00019", "lotto": "L01"}, {"card_id": "PRE26-00020", "lotto": "L01"}, {"card_id": "PRE26-00021", "lotto": "L01"}, {"card_id": "PRE26-00022", "lotto": "L01"}, {"card_id": "PRE26-00023", "lotto": "L01"}, {"card_id": "PRE26-00024", "lotto": "L01"}, {"card_id": "PRE26-00025", "lotto": "L01"}, {"card_id": "PRE26-00026", "lotto": "L01"}, {"card_id": "PRE26-00027", "lotto": "L01"}, {"card_id": "PRE26-00028", "lotto": "L01"}, {"card_id": "PRE26-00029", "lotto": "L01"}, {"card_id": "PRE26-00030", "lotto": "L01"}, {"card_id": "PRE26-00031", "lotto": "L01"}, {"card_id": "PRE26-00032", "lotto": "L01"}, {"card_id": "PRE26-00033", "lotto": "L01"}, {"card_id": "PRE26-00034", "lotto": "L01"}, {"card_id": "PRE26-00035", "lotto": "L01"}, {"card_id": "PRE26-00036", "lotto": "L01"}, {"card_id": "PRE26-00037", "lotto": "L01"}, {"card_id": "PRE26-00038", "lotto": "L01"}, {"card_id": "PRE26-00039", "lotto": "L01"}, {"card_id": "PRE26-00040", "lotto": "L01"}, {"card_id": "PRE26-00041", "lotto": "L01"}, {"card_id": "PRE26-00042", "lotto": "L01"}, {"card_id": "PRE26-00043", "lotto": "L01"}, {"card_id": "PRE26-00044", "lotto": "L01"}, {"card_id": "PRE26-00045", "lotto": "L01"}, {"card_id": "PRE26-00046", "lotto": "L01"}, {"card_id": "PRE26-00047", "lotto": "L01"}, {"card_id": "PRE26-00048", "lotto": "L01"}, {"card_id": "PRE26-00049", "lotto": "L01"}, {"card_id": "PRE26-00050", "lotto": "L01"}];
+
+    const VISITS_KEY = "presepi16_visits_v2";
+    const DETACHED_KEY = "presepi16_detached_cards_v1";
+
+    let visits = JSON.parse(localStorage.getItem(VISITS_KEY) || "{}");
+    let detached = new Set(JSON.parse(localStorage.getItem(DETACHED_KEY) || "[]"));
+
+    function saveDetached() {
+      localStorage.setItem(DETACHED_KEY, JSON.stringify([...detached]));
+    }
+
+    function formatEur(n) {
+      return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+
+    function getCardVisitsMap() {
+      const map = new Map();
+      Object.values(visits).forEach(v => {
+        if (!v || !v.cardId) return;
+        if (!map.has(v.cardId)) map.set(v.cardId, []);
+        map.get(v.cardId).push(v);
+      });
+      return map;
+    }
+
+    function renderAll() {
+      visits = JSON.parse(localStorage.getItem(VISITS_KEY) || "{}");
+      const cardVisits = getCardVisitsMap();
+
+      // Card considerate "staccate": quelle marcate dal gestore + quelle che hanno già almeno una visita
+      const allKnownIds = new Set([
+        ...BATCH_50.map(c => c.card_id),
+        ...detached,
+        ...cardVisits.keys()
+      ]);
+
+      const soldCards = new Set([
+        ...detached,
+        ...cardVisits.keys()
+      ]);
+
+      const totalVisits = Object.values(visits).filter(v => v && v.cardId).length;
+      const revenue = soldCards.size * PRICE_PER_CARD;
+
+      // Affluenza per presepe
+      const counts = PRESEPI.map(p => {
+        const list = Object.values(visits).filter(v => v && Number(v.station) === p.id);
+        const uniqueCards = new Set(list.map(v => v.cardId));
+        return { ...p, count: uniqueCards.size };
+      }).sort((a, b) => b.count - a.count || a.id - b.id);
+
+      const maxCount = Math.max(1, ...counts.map(c => c.count));
+      const top = counts[0];
+
+      document.getElementById("kpiCards").textContent = String(soldCards.size);
+      document.getElementById("kpiCardsSub").textContent = `${detached.size} segnate · ${cardVisits.size} con visite`;
+      document.getElementById("kpiRevenue").textContent = formatEur(revenue);
+      document.getElementById("kpiVisits").textContent = String(totalVisits);
+      document.getElementById("kpiTop").textContent = top && top.count > 0 ? `${top.id}. ${top.name}` : "—";
+      document.getElementById("kpiTopSub").textContent = top && top.count > 0 ? `${top.count} card visitatrici` : "nessun dato";
+
+      // Render barre affluenza
+      const affEl = document.getElementById("affluenzaList");
+      affEl.innerHTML = "";
+      counts.forEach(c => {
+        const pct = Math.round((c.count / maxCount) * 100);
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div>
+            <div class="bar-name">${c.id}. ${c.name}</div>
+            <div class="bar-zona">${c.zona}</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          <div class="bar-count">${c.count}</div>
+        `;
+        affEl.appendChild(row);
+      });
+
+      // Render tabella card
+      const query = (document.getElementById("searchInput").value || "").trim().toUpperCase();
+      const filter = document.getElementById("filterSelect").value;
+      const tbody = document.getElementById("cardsTbody");
+      tbody.innerHTML = "";
+
+      const sortedIds = [...allKnownIds].sort();
+      sortedIds.forEach(cardId => {
+        const vList = cardVisits.get(cardId) || [];
+        const uniqueStations = [...new Set(vList.map(v => Number(v.station)))].sort((a, b) => a - b);
+        const isDetached = detached.has(cardId) || uniqueStations.length > 0;
+
+        if (query && !cardId.toUpperCase().includes(query)) return;
+        if (filter === "active" && !isDetached) return;
+        if (filter === "visited" && uniqueStations.length === 0) return;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${cardId}</strong></td>
+          <td>${isDetached ? '<span class="pill-ok">Staccata</span>' : '<span class="pill-no">Non staccata</span>'}</td>
+          <td>${uniqueStations.length} / 16</td>
+          <td>${isDetached ? formatEur(PRICE_PER_CARD) : "0,00 €"}</td>
+          <td>
+            <button class="mini-btn" onclick="openDetail('${cardId}')">Vedi tappe</button>
+            <button class="mini-btn" onclick="toggleDetached('${cardId}')">${detached.has(cardId) ? "Togli staccata" : "Segna staccata"}</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.toggleDetached = function(cardId) {
+      if (detached.has(cardId)) detached.delete(cardId);
+      else detached.add(cardId);
+      saveDetached();
+      renderAll();
+    };
+
+    window.openDetail = function(cardId) {
+      const vList = Object.values(visits).filter(v => v && v.cardId === cardId);
+      const byStation = new Map(vList.map(v => [Number(v.station), v]));
+      const chips = PRESEPI.map(p => {
+        const v = byStation.get(p.id);
+        return v
+          ? `<span class="chip">✓ ${p.id}. ${p.name} (${v.time || ""})</span>`
+          : `<span class="pill-no">${p.id}. ${p.name}</span>`;
+      }).join("");
+
+      document.getElementById("modalTitle").textContent = `Card ${cardId} — ${vList.length} / 16 presepi`;
+      document.getElementById("modalBody").innerHTML = `
+        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">Incasso associato: <strong>${formatEur(PRICE_PER_CARD)}</strong></p>
+        <div class="chip-list">${chips}</div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    });
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "modalBackdrop") e.target.classList.remove("open");
+    });
+
+    document.getElementById("addCardBtn").addEventListener("click", () => {
+      const code = prompt("Inserisci il codice card da segnare come staccata (es. PRE26-00001):");
+      if (!code) return;
+      const clean = code.trim().toUpperCase();
+      detached.add(clean);
+      saveDetached();
+      renderAll();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const cardVisits = getCardVisitsMap();
+      const ids = [...new Set([...detached, ...cardVisits.keys()])].sort();
+      const rows = [["card_id", "presepi_visitati", "incasso_eur", "tappe"]];
+      ids.forEach(id => {
+        const list = [...new Set((cardVisits.get(id) || []).map(v => Number(v.station)))].sort((a,b)=>a-b);
+        rows.push([id, list.length, PRICE_PER_CARD, list.join("|")]);
+      });
+      const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "report-card-presepi.csv";
+      a.click();
+    });
+
+    const jsonInput = document.getElementById("jsonFileInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => jsonInput.click());
+    jsonInput.addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (data.visits && typeof data.visits === "object") {
+          visits = { ...visits, ...data.visits };
+          localStorage.setItem(VISITS_KEY, JSON.stringify(visits));
+        }
+        if (Array.isArray(data.detached)) {
+          data.detached.forEach(id => detached.add(id));
+          saveDetached();
+        }
+        renderAll();
+        alert("Dati importati correttamente.");
+      } catch (_) {
+        alert("File JSON non valido.");
+      }
+      jsonInput.value = "";
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderAll);
+    document.getElementById("filterSelect").addEventListener("change", renderAll);
+
+    renderAll();
+  </script>
+</body>
+</html>
